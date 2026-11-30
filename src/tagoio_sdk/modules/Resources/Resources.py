@@ -8,6 +8,7 @@ from tagoio_sdk.common.tagoio_module import TagoIOModule
 from .Access import Access
 from .Account import Account
 from .Actions import Actions
+from .AI import AI
 from .Analyses import Analyses
 from .Billing import Billing
 from .Buckets import Buckets
@@ -31,6 +32,7 @@ class Resources(TagoIOModule):
         super().__init__(params)
         self.access = Access(params)
         self.actions = Actions(params)
+        self.ai = AI(params)
         self.analysis = Analyses(params)
         self.billing = Billing(params)
         self.buckets = Buckets(params)
