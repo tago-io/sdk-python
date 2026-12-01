@@ -27,6 +27,7 @@ Instance
 
     Access/index
     Actions/index
+    AI/index
     Account/index
     Analysis/index
     Billing/index
