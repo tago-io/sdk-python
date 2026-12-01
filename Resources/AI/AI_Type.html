@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>AI Type &#8212; TagoIO SDK for Python</title>
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=5ecbeea2" />
+    <link rel="stylesheet" type="text/css" href="../../_static/alabaster.css?v=12dfc556" />
+    <script src="../../_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="../../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <link rel="icon" href="https://assets.tago.io/tagoio/favicon.ico"/>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="Account" href="../Account/index.html" />
+    <link rel="prev" title="AI" href="index.html" />
+   
+  <link rel="stylesheet" href="../../_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="ai-type">
+<h1><strong>AI Type</strong><a class="headerlink" href="#ai-type" title="Link to this heading">¶</a></h1>
+<section id="aigeneratemessage">
+<span id="id1"></span><h2>AIGenerateMessage<a class="headerlink" href="#aigeneratemessage" title="Link to this heading">¶</a></h2>
+<blockquote>
+<div><p>A conversation turn, in the same shape the AI chat uses: an <a class="reference internal" href="#aigenerateusermessage"><span class="std std-ref">AIGenerateUserMessage</span></a> or
+an <a class="reference internal" href="#aigenerateassistantmessage"><span class="std std-ref">AIGenerateAssistantMessage</span></a>.</p>
+</div></blockquote>
+</section>
+<section id="aigenerateusermessage">
+<span id="id2"></span><h2>AIGenerateUserMessage<a class="headerlink" href="#aigenerateusermessage" title="Link to this heading">¶</a></h2>
+<blockquote>
+<div><p><strong>Attributes:</strong></p>
+<blockquote>
+<div><div class="line-block">
+<div class="line"><strong>type</strong>: “user”</div>
+</div>
+<div class="line-block">
+<div class="line"><strong>message</strong>: str</div>
+<div class="line">Message text</div>
+</div>
+<div class="line-block">
+<div class="line"><em>Optional</em> <strong>files</strong>: list[str]</div>
+<div class="line">Up to 5 TagoIO Files URLs from this profile, each up to 5 MB: images (<code class="docutils literal notranslate"><span class="pre">.png</span></code>, <code class="docutils literal notranslate"><span class="pre">.jpg</span></code>, <code class="docutils literal notranslate"><span class="pre">.jpeg</span></code>,
+<code class="docutils literal notranslate"><span class="pre">.gif</span></code>, <code class="docutils literal notranslate"><span class="pre">.webp</span></code>) or text (<code class="docutils literal notranslate"><span class="pre">.txt</span></code>, <code class="docutils literal notranslate"><span class="pre">.csv</span></code>, cut at 100 KB). A request attaches at most 5 files across
+all its messages, counting a file each time it appears. The Analysis needs a <strong>File</strong> / <strong>Access</strong> policy
+for each file, unless the file is public</div>
+</div>
+</div></blockquote>
+</div></blockquote>
+</section>
+<section id="aigenerateassistantmessage">
+<span id="id3"></span><h2>AIGenerateAssistantMessage<a class="headerlink" href="#aigenerateassistantmessage" title="Link to this heading">¶</a></h2>
+<blockquote>
+<div><p><strong>Attributes:</strong></p>
+<blockquote>
+<div><div class="line-block">
+<div class="line"><strong>type</strong>: “assistant”</div>
+</div>
+<div class="line-block">
+<div class="line"><strong>message</strong>: str</div>
+<div class="line">Message text</div>
+</div>
+</div></blockquote>
+</div></blockquote>
+</section>
+<section id="aigenerateparams">
+<span id="id4"></span><h2>AIGenerateParams<a class="headerlink" href="#aigenerateparams" title="Link to this heading">¶</a></h2>
+<blockquote>
+<div><p>Body for an AI generation.</p>
+<p><strong>Attributes:</strong></p>
+<blockquote>
+<div><div class="line-block">
+<div class="line"><strong>messages</strong>: list[<a class="reference internal" href="#aigeneratemessage"><span class="std std-ref">AIGenerateMessage</span></a>] or str</div>
+<div class="line">Conversation so far. The last message must be a <code class="docutils literal notranslate"><span class="pre">user</span></code> message. A string is sent as a single user
+message. Messages and <code class="docutils literal notranslate"><span class="pre">system</span></code> together are limited to about 16,000 tokens</div>
+</div>
+<div class="line-block">
+<div class="line"><em>Optional</em> <strong>system</strong>: str</div>
+<div class="line">System instructions for the model</div>
+</div>
+<div class="line-block">
+<div class="line"><em>Optional</em> <strong>model</strong>: str</div>
+<div class="line">Catalog model to run. When omitted, the profile’s chat model is used, then the free default model</div>
+</div>
+<div class="line-block">
+<div class="line"><em>Optional</em> <strong>effort</strong>: “auto”, “none”, “low”, “medium”, “high”, “xhigh” or “max”</div>
+<div class="line">Thinking effort. When omitted, the API resolves it for the model. A model that does not support the
+level rejects the request</div>
+</div>
+<div class="line-block">
+<div class="line"><em>Optional</em> <strong>custom</strong>: bool</div>
+<div class="line">Marks <code class="docutils literal notranslate"><span class="pre">model</span></code> as a custom wire id for the profile’s own provider key, not a catalog slug</div>
+</div>
+<div class="line-block">
+<div class="line"><em>Optional</em> <strong>response_format</strong>: <a class="reference internal" href="#aigenerateresponseformat"><span class="std std-ref">AIGenerateResponseFormat</span></a></div>
+<div class="line">Ask for JSON output that follows a JSON schema. The parsed object is returned in <code class="docutils literal notranslate"><span class="pre">output.json</span></code></div>
+</div>
+<div class="line-block">
+<div class="line"><em>Optional</em> <strong>max_output_tokens</strong>: int</div>
+<div class="line">Maximum output tokens, a positive integer up to 18,000. When omitted, the AI chat default applies</div>
+</div>
+<div class="line-block">
+<div class="line"><em>Optional</em> <strong>image_detail</strong>: “low”, “high”, “original” or “auto”</div>
+<div class="line">Detail level for every image attached to the request. Defaults to “high”. Only OpenAI-family models
+read it; other providers ignore it</div>
+</div>
+<div class="line-block">
+<div class="line"><em>Optional</em> <strong>wait</strong>: float</div>
+<div class="line">Seconds to wait for the result before the API answers with a pending job. Defaults to 10; values above
+25 wait 25. Must not be negative. Use 0 to return right away</div>
+</div>
+<div class="line-block">
+<div class="line"><em>Optional</em> <strong>callback</strong>: dict[analysis: <a class="reference internal" href="../../common/Common_Type.html#genericid"><span class="std std-ref">GenericID</span></a>]</div>
+<div class="line">Analysis to run when the job reaches a final status, with the job as <code class="docutils literal notranslate"><span class="pre">scope[0]</span></code>. The Analysis token
+must hold <code class="docutils literal notranslate"><span class="pre">run_analysis</span></code> on it, or the request is rejected before the job starts. If the API process
+running the job stops (for example, during a deploy), the job reads as <code class="docutils literal notranslate"><span class="pre">failed</span></code> with <code class="docutils literal notranslate"><span class="pre">interrupted</span></code>
+and the callback does not run. Keep a fallback, such as reading the job with <code class="docutils literal notranslate"><span class="pre">getGeneration</span></code>, when
+the result matters</div>
+</div>
+</div></blockquote>
+</div></blockquote>
+</section>
+<section id="aigenerateresponseformat">
+<span id="id5"></span><h2>AIGenerateResponseFormat<a class="headerlink" href="#aigenerateresponseformat" title="Link to this heading">¶</a></h2>
+<blockquote>
+<div><p><strong>Attributes:</strong></p>
+<blockquote>
+<div><div class="line-block">
+<div class="line"><strong>type</strong>: “json_schema”</div>
+</div>
+<div class="line-block">
+<div class="line"><strong>name</strong>: str</div>
+<div class="line">Letters, digits, <code class="docutils literal notranslate"><span class="pre">_</span></code> and <code class="docutils literal notranslate"><span class="pre">-</span></code>, up to 64 characters</div>
+</div>
+<div class="line-block">
+<div class="line"><strong>schema</strong>: dict</div>
+<div class="line">JSON schema for the output, up to 32 KB. The API does not check the output against it, so validate
+the output before use</div>
+</div>
+</div></blockquote>
+</div></blockquote>
+</section>
+<section id="aigenerateoptions">
+<span id="id6"></span><h2>AIGenerateOptions<a class="headerlink" href="#aigenerateoptions" title="Link to this heading">¶</a></h2>
+<blockquote>
+<div><p><strong>Attributes:</strong></p>
+<blockquote>
+<div><div class="line-block">
+<div class="line"><em>Optional</em> <strong>idempotencyKey</strong>: str</div>
+<div class="line">Key that makes the request safe to retry: a repeated key returns the existing job instead of starting
+a new one, even if the body differs. Letters, digits, <code class="docutils literal notranslate"><span class="pre">_</span></code> and <code class="docutils literal notranslate"><span class="pre">-</span></code>, up to 64 characters. Kept for
+1 hour. When omitted, the SDK generates one per call so its own retries never start a second generation</div>
+</div>
+</div></blockquote>
+</div></blockquote>
+</section>
+<section id="aigenerateandwaitoptions">
+<span id="id7"></span><h2>AIGenerateAndWaitOptions<a class="headerlink" href="#aigenerateandwaitoptions" title="Link to this heading">¶</a></h2>
+<blockquote>
+<div><p><strong>Attributes:</strong></p>
+<blockquote>
+<div><div class="line-block">
+<div class="line"><em>Optional</em> <strong>idempotencyKey</strong>: str</div>
+<div class="line">Same as in <a class="reference internal" href="#aigenerateoptions"><span class="std std-ref">AIGenerateOptions</span></a></div>
+</div>
+<div class="line-block">
+<div class="line"><em>Optional</em> <strong>timeout</strong>: float</div>
+<div class="line">Seconds to wait for the generation to finish. At the timeout, the job is returned as it is, possibly
+still <code class="docutils literal notranslate"><span class="pre">queued</span></code> or <code class="docutils literal notranslate"><span class="pre">in_progress</span></code>. Defaults to 25, which leaves room inside the default 30 s Analysis
+timeout. 0 checks once without waiting. Must be finite</div>
+</div>
+</div></blockquote>
+</div></blockquote>
+</section>
+<section id="aigeneration">
+<span id="id8"></span><h2>AIGeneration<a class="headerlink" href="#aigeneration" title="Link to this heading">¶</a></h2>
+<blockquote>
+<div><p>A generation job.</p>
+<p><strong>Attributes:</strong></p>
+<blockquote>
+<div><div class="line-block">
+<div class="line"><strong>id</strong>: <a class="reference internal" href="../../common/Common_Type.html#genericid"><span class="std std-ref">GenericID</span></a></div>
+<div class="line">Job ID, for <code class="docutils literal notranslate"><span class="pre">getGeneration</span></code></div>
+</div>
+<div class="line-block">
+<div class="line"><strong>status</strong>: “queued”, “in_progress”, “completed”, “incomplete” or “failed”</div>
+<div class="line"><code class="docutils literal notranslate"><span class="pre">queued</span></code> or <code class="docutils literal notranslate"><span class="pre">in_progress</span></code> while running; <code class="docutils literal notranslate"><span class="pre">completed</span></code>, <code class="docutils literal notranslate"><span class="pre">incomplete</span></code> or <code class="docutils literal notranslate"><span class="pre">failed</span></code> once finished</div>
+</div>
+<div class="line-block">
+<div class="line"><strong>created_at</strong>: datetime</div>
+</div>
+<div class="line-block">
+<div class="line"><em>Optional</em> <strong>completed_at</strong>: datetime</div>
+<div class="line">Set when the job finishes. Absent while it runs and on jobs that read as <code class="docutils literal notranslate"><span class="pre">interrupted</span></code></div>
+</div>
+<div class="line-block">
+<div class="line"><strong>model</strong>: <a class="reference internal" href="#aigenerationmodel"><span class="std std-ref">AIGenerationModel</span></a> or None</div>
+<div class="line">Present from the start. None only when the model could not be resolved (<code class="docutils literal notranslate"><span class="pre">model_unavailable</span></code>)</div>
+</div>
+<div class="line-block">
+<div class="line"><em>Optional</em> <strong>output</strong>: <a class="reference internal" href="#aigenerationoutput"><span class="std std-ref">AIGenerationOutput</span></a></div>
+<div class="line">The generated response</div>
+</div>
+<div class="line-block">
+<div class="line"><em>Optional</em> <strong>incomplete_details</strong>: dict[reason: “max_output_tokens” or “content_filter”]</div>
+<div class="line">Why an <code class="docutils literal notranslate"><span class="pre">incomplete</span></code> job stopped</div>
+</div>
+<div class="line-block">
+<div class="line"><em>Optional</em> <strong>error</strong>: dict[code: str, message: str]</div>
+<div class="line">Why a <code class="docutils literal notranslate"><span class="pre">failed</span></code> job failed. <code class="docutils literal notranslate"><span class="pre">code</span></code> is “provider_error”, “model_unavailable”, “interrupted” or “timeout”</div>
+</div>
+<div class="line-block">
+<div class="line"><strong>billing</strong>: <a class="reference internal" href="#aigenerationbilling"><span class="std std-ref">AIGenerationBilling</span></a></div>
+<div class="line">How the generation is billed. Token counts are never returned</div>
+</div>
+<div class="line-block">
+<div class="line"><em>Optional</em> <strong>callback</strong>: dict[analysis: <a class="reference internal" href="../../common/Common_Type.html#genericid"><span class="std std-ref">GenericID</span></a>, status: “pending”, “sent” or “failed”]</div>
+<div class="line">The callback requested with the job. Inside the callback Analysis it still reads <code class="docutils literal notranslate"><span class="pre">pending</span></code>: the API
+records <code class="docutils literal notranslate"><span class="pre">sent</span></code> or <code class="docutils literal notranslate"><span class="pre">failed</span></code> after the run</div>
+</div>
+</div></blockquote>
+</div></blockquote>
+</section>
+<section id="aigenerationmodel">
+<span id="id9"></span><h2>AIGenerationModel<a class="headerlink" href="#aigenerationmodel" title="Link to this heading">¶</a></h2>
+<blockquote>
+<div><p>The model a generation runs on.</p>
+<p><strong>Attributes:</strong></p>
+<blockquote>
+<div><div class="line-block">
+<div class="line"><strong>slug</strong>: str</div>
+<div class="line">Catalog slug, or <code class="docutils literal notranslate"><span class="pre">custom:&lt;id&gt;</span></code> for a custom model on the profile’s own provider key</div>
+</div>
+<div class="line-block">
+<div class="line"><strong>effort</strong>: str</div>
+<div class="line">Resolved thinking effort</div>
+</div>
+</div></blockquote>
+</div></blockquote>
+</section>
+<section id="aigenerationoutput">
+<span id="id10"></span><h2>AIGenerationOutput<a class="headerlink" href="#aigenerationoutput" title="Link to this heading">¶</a></h2>
+<blockquote>
+<div><p><strong>Attributes:</strong></p>
+<blockquote>
+<div><div class="line-block">
+<div class="line"><strong>text</strong>: str</div>
+<div class="line">Generated text</div>
+</div>
+<div class="line-block">
+<div class="line"><em>Optional</em> <strong>json</strong>: Any</div>
+<div class="line">Present on <code class="docutils literal notranslate"><span class="pre">completed</span></code> jobs that gave <code class="docutils literal notranslate"><span class="pre">response_format</span></code>: the parsed object, or None when the model
+did not return valid JSON. Neither the API nor the SDK checks it against the schema</div>
+</div>
+<div class="line-block">
+<div class="line"><strong>messages</strong>: list[<a class="reference internal" href="#aigenerateassistantmessage"><span class="std std-ref">AIGenerateAssistantMessage</span></a>]</div>
+<div class="line">Assistant turns, ready to append to your <code class="docutils literal notranslate"><span class="pre">messages</span></code> history</div>
+</div>
+</div></blockquote>
+</div></blockquote>
+</section>
+<section id="aigenerationbilling">
+<span id="id11"></span><h2>AIGenerationBilling<a class="headerlink" href="#aigenerationbilling" title="Link to this heading">¶</a></h2>
+<blockquote>
+<div><p><strong>Attributes:</strong></p>
+<blockquote>
+<div><div class="line-block">
+<div class="line"><strong>mode</strong>: “free”, “wallet” or “byok”</div>
+</div>
+<div class="line-block">
+<div class="line"><em>Optional</em> <strong>charged</strong>: str</div>
+<div class="line">Amount charged, as a decimal string, on a finished wallet job that was charged</div>
+</div>
+<div class="line-block">
+<div class="line"><em>Optional</em> <strong>currency</strong>: str</div>
+<div class="line">Currency of <code class="docutils literal notranslate"><span class="pre">charged</span></code></div>
+</div>
+</div></blockquote>
+</div></blockquote>
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+            <p class="logo"><a href="../../index.html">
+              <img class="logo" src="https://assets.tago.io/tagoio/sdk.png" alt="Logo of "/>
+            </a></p>
+<h1 class="logo"><a href="../../index.html"></a></h1>
+
+
+
+
+
+
+
+
+<h3>Navigation</h3>
+<p class="caption" role="heading"><span class="caption-text">Core Modules</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html"><strong>Resources</strong></a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html#instance">Instance</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../Device/index.html"><strong>Device</strong></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Services/index.html"><strong>Services</strong></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Utils/index.html"><strong>Utils</strong></a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Type Definitions</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../common/Common_Type.html">GenericID</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../common/Common_Type.html#base64">Base64</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../common/Common_Type.html#generictoken">GenericToken</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../common/Common_Type.html#expiretimeoption">ExpireTimeOption</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../common/Common_Type.html#permissionoption">PermissionOption</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../common/Common_Type.html#conditionals">Conditionals</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../common/Common_Type.html#runtypeoptions">RunTypeOptions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../common/Common_Type.html#tokencreateresponse">TokenCreateResponse</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../common/Common_Type.html#tagsobj">TagsObj</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../common/Common_Type.html#file">File</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../common/Common_Type.html#fixedpositionvalue">FixedPositionValue</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../common/Common_Type.html#sentvalue">SentValue</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../common/Common_Type.html#metadata">Metadata</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../common/Common_Type.html#locationgeojson">LocationGeoJSON</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../common/Common_Type.html#locationlatlng">LocationLatLng</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../common/Common_Type.html#data">Data</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../common/Common_Type.html#tokendatalist">TokenDataList</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../common/Common_Type.html#tokendata">TokenData</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../common/Common_Type.html#query">Query</a></li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="../../index.html">Documentation overview</a><ul>
+  <li><a href="../index.html"><strong>Resources</strong></a><ul>
+  <li><a href="index.html"><strong>AI</strong></a><ul>
+      <li>Previous: <a href="index.html" title="previous chapter"><strong>AI</strong></a></li>
+      <li>Next: <a href="../Account/index.html" title="next chapter"><strong>Account</strong></a></li>
+  </ul></li>
+  </ul></li>
+  </ul></li>
+</ul>
+</div>
+<search id="searchbox" style="display: none" role="search">
+  <h3 id="searchlabel">Quick search</h3>
+    <div class="searchformwrapper">
+    <form class="search" action="../../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;2022, Tago LLC.
+      
+      |
+      <a href="../../_sources/Resources/AI/AI_Type.rst.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

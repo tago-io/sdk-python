@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>AI &#8212; TagoIO SDK for Python</title>
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=5ecbeea2" />
+    <link rel="stylesheet" type="text/css" href="../../_static/alabaster.css?v=12dfc556" />
+    <script src="../../_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="../../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <link rel="icon" href="https://assets.tago.io/tagoio/favicon.ico"/>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="AI Type" href="AI_Type.html" />
+    <link rel="prev" title="Actions Type" href="../Actions/Actions_Type.html" />
+   
+  <link rel="stylesheet" href="../../_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="ai">
+<h1><strong>AI</strong><a class="headerlink" href="#ai" title="Link to this heading">¶</a></h1>
+<p>Generate responses with the profile’s AI from an Analysis. Pure completion: no chat history and no TagoIO tools.</p>
+<p>All methods require an Analysis token with the <strong>AI</strong> / <strong>Access</strong> policy in Access Management.</p>
+<section id="generate">
+<h2>generate<a class="headerlink" href="#generate" title="Link to this heading">¶</a></h2>
+<p>Generates a response with the profile’s AI.</p>
+<p>The API waits up to <code class="docutils literal notranslate"><span class="pre">wait</span></code> seconds (default 10, max 25). If the generation finishes in time, the returned job has
+a final status (<code class="docutils literal notranslate"><span class="pre">completed</span></code>, <code class="docutils literal notranslate"><span class="pre">incomplete</span></code> or <code class="docutils literal notranslate"><span class="pre">failed</span></code>). Otherwise it is still <code class="docutils literal notranslate"><span class="pre">queued</span></code> or <code class="docutils literal notranslate"><span class="pre">in_progress</span></code>.
+Use <a class="reference internal" href="#generateandwait">generateAndWait</a> to wait for the finished job, or set <code class="docutils literal notranslate"><span class="pre">callback</span></code> to run an Analysis when it finishes.</p>
+<p>Raises <code class="docutils literal notranslate"><span class="pre">TagoIORequestError</span></code> with the API’s message when the profile already runs 3 generations or used up its
+free monthly AI requests (429), when the AI Wallet has no funds (402), or when the body is invalid (400).</p>
+<p>The SDK sends the request again only when it could not connect to the API. After any other failure, such as a
+timeout, call again with the same <code class="docutils literal notranslate"><span class="pre">idempotencyKey</span></code>: the API returns the existing job instead of starting a second
+generation.</p>
+<blockquote>
+<div><p><strong>Parameters:</strong></p>
+<blockquote>
+<div><div class="line-block">
+<div class="line"><strong>params</strong>: <a class="reference internal" href="AI_Type.html#aigenerateparams"><span class="std std-ref">AIGenerateParams</span></a></div>
+<div class="line">Messages, model options, and how long to wait.</div>
+</div>
+<div class="line-block">
+<div class="line"><em>Optional</em> <strong>options</strong>: <a class="reference internal" href="AI_Type.html#aigenerateoptions"><span class="std std-ref">AIGenerateOptions</span></a></div>
+<div class="line">Idempotency key for the request.</div>
+</div>
+</div></blockquote>
+<p><strong>Returns:</strong></p>
+<blockquote>
+<div><div class="line-block">
+<div class="line"><a class="reference internal" href="AI_Type.html#aigeneration"><span class="std std-ref">AIGeneration</span></a></div>
+</div>
+</div></blockquote>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># If receive an error &quot;Authorization Denied&quot;, check policy &quot;AI&quot; / &quot;Access&quot; for the Analysis in Access Management.</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tagoio_sdk</span><span class="w"> </span><span class="kn">import</span> <span class="n">Resources</span>
+
+<span class="c1"># Let another Analysis handle the result, with the job as its scope</span>
+<span class="n">resources</span> <span class="o">=</span> <span class="n">Resources</span><span class="p">()</span>
+<span class="n">resources</span><span class="o">.</span><span class="n">ai</span><span class="o">.</span><span class="n">generate</span><span class="p">({</span>
+    <span class="s2">&quot;messages&quot;</span><span class="p">:</span> <span class="s2">&quot;Write the weekly report for these readings: ...&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;wait&quot;</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
+    <span class="s2">&quot;callback&quot;</span><span class="p">:</span> <span class="p">{</span><span class="s2">&quot;analysis&quot;</span><span class="p">:</span> <span class="s2">&quot;report-handler-analysis-id&quot;</span><span class="p">},</span>
+<span class="p">})</span>
+</pre></div>
+</div>
+</div></blockquote>
+</section>
+<section id="generateandwait">
+<h2>generateAndWait<a class="headerlink" href="#generateandwait" title="Link to this heading">¶</a></h2>
+<p>Generates a response and waits up to <code class="docutils literal notranslate"><span class="pre">timeout</span></code> seconds (default 25) for the generation to finish.
+This method sets <code class="docutils literal notranslate"><span class="pre">wait</span></code> itself, so a <code class="docutils literal notranslate"><span class="pre">wait</span></code> in <code class="docutils literal notranslate"><span class="pre">params</span></code> is ignored.</p>
+<p>Returns the job once its status is <code class="docutils literal notranslate"><span class="pre">completed</span></code>, <code class="docutils literal notranslate"><span class="pre">incomplete</span></code> or <code class="docutils literal notranslate"><span class="pre">failed</span></code>. If it is still <code class="docutils literal notranslate"><span class="pre">queued</span></code> or
+<code class="docutils literal notranslate"><span class="pre">in_progress</span></code> at the timeout, returns the job as last read: the generation keeps running on the API, and
+<a class="reference internal" href="#getgeneration">getGeneration</a> reads it later by <code class="docutils literal notranslate"><span class="pre">job[&quot;id&quot;]</span></code>.</p>
+<p>Each request is limited to the time left plus a few seconds. Requests that get no response or a 5xx are retried only
+while time remains, always with the same idempotency key, so a retry never starts a second generation. If they still
+fail at the timeout, the call raises <code class="docutils literal notranslate"><span class="pre">TagoIORequestError</span></code> only when no job was started. API rejections (4xx) are
+not retried; see <a class="reference internal" href="#generate">generate</a>. For generations that may take longer than the Analysis can run, use <a class="reference internal" href="#generate">generate</a>
+with <code class="docutils literal notranslate"><span class="pre">callback</span></code>.</p>
+<p>Raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> when <code class="docutils literal notranslate"><span class="pre">timeout</span></code> is negative or not finite.</p>
+<blockquote>
+<div><p><strong>Parameters:</strong></p>
+<blockquote>
+<div><div class="line-block">
+<div class="line"><strong>params</strong>: <a class="reference internal" href="AI_Type.html#aigenerateparams"><span class="std std-ref">AIGenerateParams</span></a></div>
+<div class="line">Messages and model options.</div>
+</div>
+<div class="line-block">
+<div class="line"><em>Optional</em> <strong>options</strong>: <a class="reference internal" href="AI_Type.html#aigenerateandwaitoptions"><span class="std std-ref">AIGenerateAndWaitOptions</span></a></div>
+<div class="line">Timeout and idempotency key.</div>
+</div>
+</div></blockquote>
+<p><strong>Returns:</strong></p>
+<blockquote>
+<div><div class="line-block">
+<div class="line"><a class="reference internal" href="AI_Type.html#aigeneration"><span class="std std-ref">AIGeneration</span></a></div>
+</div>
+</div></blockquote>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># If receive an error &quot;Authorization Denied&quot;, check policy &quot;AI&quot; / &quot;Access&quot; for the Analysis in Access Management.</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tagoio_sdk</span><span class="w"> </span><span class="kn">import</span> <span class="n">Resources</span>
+
+<span class="n">resources</span> <span class="o">=</span> <span class="n">Resources</span><span class="p">()</span>
+<span class="n">job</span> <span class="o">=</span> <span class="n">resources</span><span class="o">.</span><span class="n">ai</span><span class="o">.</span><span class="n">generateAndWait</span><span class="p">({</span>
+    <span class="s2">&quot;system&quot;</span><span class="p">:</span> <span class="s2">&quot;You summarize sensor readings in one sentence.&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;messages&quot;</span><span class="p">:</span> <span class="s2">&quot;Readings from the last hour: 21.5C, 22.1C, 23.8C&quot;</span><span class="p">,</span>
+<span class="p">})</span>
+<span class="k">if</span> <span class="n">job</span><span class="p">[</span><span class="s2">&quot;status&quot;</span><span class="p">]</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">&quot;queued&quot;</span><span class="p">,</span> <span class="s2">&quot;in_progress&quot;</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Still running, check later: </span><span class="si">{</span><span class="n">job</span><span class="p">[</span><span class="s1">&#39;id&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">job</span><span class="p">[</span><span class="s2">&quot;status&quot;</span><span class="p">],</span> <span class="n">job</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;output&quot;</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;text&quot;</span><span class="p">))</span>
+</pre></div>
+</div>
+<div class="literal-block-wrapper docutils container" id="id1">
+<div class="code-block-caption"><span class="caption-text"><strong>Structured output:</strong></span><a class="headerlink" href="#id1" title="Link to this code">¶</a></div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">tagoio_sdk</span><span class="w"> </span><span class="kn">import</span> <span class="n">Resources</span>
+
+<span class="n">resources</span> <span class="o">=</span> <span class="n">Resources</span><span class="p">()</span>
+<span class="n">job</span> <span class="o">=</span> <span class="n">resources</span><span class="o">.</span><span class="n">ai</span><span class="o">.</span><span class="n">generateAndWait</span><span class="p">({</span>
+    <span class="s2">&quot;messages&quot;</span><span class="p">:</span> <span class="s2">&quot;Classify: pump vibration at 12 mm/s&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;response_format&quot;</span><span class="p">:</span> <span class="p">{</span>
+        <span class="s2">&quot;type&quot;</span><span class="p">:</span> <span class="s2">&quot;json_schema&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;name&quot;</span><span class="p">:</span> <span class="s2">&quot;alert&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;schema&quot;</span><span class="p">:</span> <span class="p">{</span>
+            <span class="s2">&quot;type&quot;</span><span class="p">:</span> <span class="s2">&quot;object&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;properties&quot;</span><span class="p">:</span> <span class="p">{</span><span class="s2">&quot;severity&quot;</span><span class="p">:</span> <span class="p">{</span><span class="s2">&quot;type&quot;</span><span class="p">:</span> <span class="s2">&quot;string&quot;</span><span class="p">,</span> <span class="s2">&quot;enum&quot;</span><span class="p">:</span> <span class="p">[</span><span class="s2">&quot;low&quot;</span><span class="p">,</span> <span class="s2">&quot;high&quot;</span><span class="p">]}},</span>
+            <span class="s2">&quot;required&quot;</span><span class="p">:</span> <span class="p">[</span><span class="s2">&quot;severity&quot;</span><span class="p">],</span>
+        <span class="p">},</span>
+    <span class="p">},</span>
+<span class="p">})</span>
+<span class="c1"># `json` is None when the model did not return JSON. The API does not</span>
+<span class="c1"># check it against the schema, so validate it before use.</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">job</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;output&quot;</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;json&quot;</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{}</span>
+<span class="k">if</span> <span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;severity&quot;</span><span class="p">)</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">&quot;low&quot;</span><span class="p">,</span> <span class="s2">&quot;high&quot;</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s2">&quot;severity&quot;</span><span class="p">])</span>
+</pre></div>
+</div>
+</div>
+</div></blockquote>
+</section>
+<section id="getgeneration">
+<h2>getGeneration<a class="headerlink" href="#getgeneration" title="Link to this heading">¶</a></h2>
+<p>Gets a generation job started by <a class="reference internal" href="#generate">generate</a>, as it stands. The API answers right away; it does not wait for the
+job to finish. Jobs are kept for 1 hour; a missing, expired, or other profile’s job is rejected (404).</p>
+<blockquote>
+<div><p><strong>Parameters:</strong></p>
+<blockquote>
+<div><div class="line-block">
+<div class="line"><strong>generationID</strong>: <a class="reference internal" href="../../common/Common_Type.html#genericid"><span class="std std-ref">GenericID</span></a></div>
+<div class="line">Job ID returned by <code class="docutils literal notranslate"><span class="pre">generate</span></code> or <code class="docutils literal notranslate"><span class="pre">generateAndWait</span></code>.</div>
+</div>
+</div></blockquote>
+<p><strong>Returns:</strong></p>
+<blockquote>
+<div><div class="line-block">
+<div class="line"><a class="reference internal" href="AI_Type.html#aigeneration"><span class="std std-ref">AIGeneration</span></a></div>
+</div>
+</div></blockquote>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># If receive an error &quot;Authorization Denied&quot;, check policy &quot;AI&quot; / &quot;Access&quot; for the Analysis in Access Management.</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tagoio_sdk</span><span class="w"> </span><span class="kn">import</span> <span class="n">Resources</span>
+
+<span class="n">resources</span> <span class="o">=</span> <span class="n">Resources</span><span class="p">()</span>
+<span class="n">job</span> <span class="o">=</span> <span class="n">resources</span><span class="o">.</span><span class="n">ai</span><span class="o">.</span><span class="n">getGeneration</span><span class="p">(</span><span class="s2">&quot;generation-id&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">job</span><span class="p">[</span><span class="s2">&quot;status&quot;</span><span class="p">],</span> <span class="n">job</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;output&quot;</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;text&quot;</span><span class="p">))</span>
+</pre></div>
+</div>
+</div></blockquote>
+<div class="toctree-wrapper compound">
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="AI_Type.html"><strong>AI Type</strong></a><ul>
+<li class="toctree-l2"><a class="reference internal" href="AI_Type.html#aigeneratemessage">AIGenerateMessage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="AI_Type.html#aigenerateusermessage">AIGenerateUserMessage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="AI_Type.html#aigenerateassistantmessage">AIGenerateAssistantMessage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="AI_Type.html#aigenerateparams">AIGenerateParams</a></li>
+<li class="toctree-l2"><a class="reference internal" href="AI_Type.html#aigenerateresponseformat">AIGenerateResponseFormat</a></li>
+<li class="toctree-l2"><a class="reference internal" href="AI_Type.html#aigenerateoptions">AIGenerateOptions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="AI_Type.html#aigenerateandwaitoptions">AIGenerateAndWaitOptions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="AI_Type.html#aigeneration">AIGeneration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="AI_Type.html#aigenerationmodel">AIGenerationModel</a></li>
+<li class="toctree-l2"><a class="reference internal" href="AI_Type.html#aigenerationoutput">AIGenerationOutput</a></li>
+<li class="toctree-l2"><a class="reference internal" href="AI_Type.html#aigenerationbilling">AIGenerationBilling</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+            <p class="logo"><a href="../../index.html">
+              <img class="logo" src="https://assets.tago.io/tagoio/sdk.png" alt="Logo of "/>
+            </a></p>
+<h1 class="logo"><a href="../../index.html"></a></h1>
+
+
+
+
+
+
+
+
+<h3>Navigation</h3>
+<p class="caption" role="heading"><span class="caption-text">Core Modules</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html"><strong>Resources</strong></a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html#instance">Instance</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../Device/index.html"><strong>Device</strong></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Services/index.html"><strong>Services</strong></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Utils/index.html"><strong>Utils</strong></a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Type Definitions</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../common/Common_Type.html">GenericID</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../common/Common_Type.html#base64">Base64</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../common/Common_Type.html#generictoken">GenericToken</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../common/Common_Type.html#expiretimeoption">ExpireTimeOption</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../common/Common_Type.html#permissionoption">PermissionOption</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../common/Common_Type.html#conditionals">Conditionals</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../common/Common_Type.html#runtypeoptions">RunTypeOptions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../common/Common_Type.html#tokencreateresponse">TokenCreateResponse</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../common/Common_Type.html#tagsobj">TagsObj</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../common/Common_Type.html#file">File</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../common/Common_Type.html#fixedpositionvalue">FixedPositionValue</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../common/Common_Type.html#sentvalue">SentValue</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../common/Common_Type.html#metadata">Metadata</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../common/Common_Type.html#locationgeojson">LocationGeoJSON</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../common/Common_Type.html#locationlatlng">LocationLatLng</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../common/Common_Type.html#data">Data</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../common/Common_Type.html#tokendatalist">TokenDataList</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../common/Common_Type.html#tokendata">TokenData</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../common/Common_Type.html#query">Query</a></li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="../../index.html">Documentation overview</a><ul>
+  <li><a href="../index.html"><strong>Resources</strong></a><ul>
+      <li>Previous: <a href="../Actions/Actions_Type.html" title="previous chapter"><strong>Actions Type</strong></a></li>
+      <li>Next: <a href="AI_Type.html" title="next chapter"><strong>AI Type</strong></a></li>
+  </ul></li>
+  </ul></li>
+</ul>
+</div>
+<search id="searchbox" style="display: none" role="search">
+  <h3 id="searchlabel">Quick search</h3>
+    <div class="searchformwrapper">
+    <form class="search" action="../../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;2022, Tago LLC.
+      
+      |
+      <a href="../../_sources/Resources/AI/index.rst.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>
