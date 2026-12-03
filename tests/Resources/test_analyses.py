@@ -331,10 +331,14 @@ def testAnalysesMethodEditMqtt(requests_mock: Mocker) -> None:
     )
 
     resources = Resources()
-    response = resources.analysis.edit("analysis_id", {"mqtt": {"events": {"subscribe": True}}})
+    response = resources.analysis.edit(
+        "analysis_id", {"mqtt": {"events": {"subscribe": True}}}
+    )
 
     assert response == "Successfully Updated"
-    assert requests_mock.last_request.json() == {"mqtt": {"events": {"subscribe": True}}}
+    assert requests_mock.last_request.json() == {
+        "mqtt": {"events": {"subscribe": True}}
+    }
 
 
 def testAnalysesMethodTryMqtt(requests_mock: Mocker) -> None:
@@ -347,7 +351,9 @@ def testAnalysesMethodTryMqtt(requests_mock: Mocker) -> None:
     )
 
     resources = Resources()
-    message = AnalysisMqttTry(topic="sensors/42/temperature", payload='{"value": 21.5}', qos=0)
+    message = AnalysisMqttTry(
+        topic="sensors/42/temperature", payload='{"value": 21.5}', qos=0
+    )
     response = resources.analysis.tryMqtt("analysis_id", message)
 
     assert response == {"outcome": "ran", "duration_ms": 42}
@@ -372,7 +378,9 @@ def testAnalysesMethodTryMqttRefused(requests_mock: Mocker) -> None:
     resources = Resources()
 
     with pytest.raises(TagoIORequestError, match="MQTT is off for this Analysis"):
-        resources.analysis.tryMqtt("analysis_id", {"topic": "sensors/42", "payload": "on"})
+        resources.analysis.tryMqtt(
+            "analysis_id", {"topic": "sensors/42", "payload": "on"}
+        )
 
 
 def testRunTypeOptionsIncludesLuau() -> None:
@@ -423,4 +431,6 @@ def testAnalysesMethodTryMqttPaidPlan(requests_mock: Mocker) -> None:
     resources = Resources()
 
     with pytest.raises(TagoIORequestError, match="needs a paid plan"):
-        resources.analysis.tryMqtt("analysis_id", {"topic": "sensors/42", "payload": "on"})
+        resources.analysis.tryMqtt(
+            "analysis_id", {"topic": "sensors/42", "payload": "on"}
+        )
