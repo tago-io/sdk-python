@@ -1,3 +1,5 @@
+import warnings
+
 from typing import Dict
 from typing import Optional
 
@@ -11,6 +13,12 @@ from tagoio_sdk.modules.Resources.Account_Types import OTPType
 from tagoio_sdk.modules.Resources.Account_Types import TokenCreateInfo
 from tagoio_sdk.modules.Utils.dateParser import dateParser
 from tagoio_sdk.regions import Regions
+
+
+OTP_DEPRECATION_NOTE = "Profile Tokens can't manage two-factor authentication. Use the TagoIO Admin."
+LOGIN_DEPRECATION_NOTE = (
+    "Email and password login through the SDK will be retired. Create a Profile Token in the TagoIO Admin."
+)
 
 
 class Account(TagoIOModule):
@@ -137,6 +145,9 @@ class Account(TagoIOModule):
     @staticmethod
     def login(credentials: LoginCredentials, region: Optional[Regions] = None) -> LoginResponse:
         """
+        @deprecated:
+            Email and password login through the SDK will be retired. Create a Profile Token in the TagoIO Admin.
+
         @description:
             Retrieve list of profiles for login and perform authentication.
 
@@ -156,6 +167,7 @@ class Account(TagoIOModule):
             print(login_result)  # {'type': 'user', 'id': '...', 'profiles': [...]}
             ```
         """
+        warnings.warn(LOGIN_DEPRECATION_NOTE, DeprecationWarning, stacklevel=2)
         result = TagoIOModule.doRequestAnonymous(
             {
                 "path": "/account/login",
@@ -304,6 +316,9 @@ class Account(TagoIOModule):
     @staticmethod
     def requestLoginPINCode(credentials: Dict[str, str], typeOTP: OTPType, region: Optional[Regions] = None) -> str:
         """
+        @deprecated:
+            Email and password login through the SDK will be retired. Create a Profile Token in the TagoIO Admin.
+
         @description:
             Request the PIN Code for a given OTP Type (authenticator, sms, or email).
 
@@ -321,6 +336,7 @@ class Account(TagoIOModule):
             print(result)  # PIN code sent
             ```
         """
+        warnings.warn(LOGIN_DEPRECATION_NOTE, DeprecationWarning, stacklevel=2)
         body = {**credentials, "otp_type": typeOTP}
         result = TagoIOModule.doRequestAnonymous(
             {
@@ -335,6 +351,9 @@ class Account(TagoIOModule):
 
     def enableOTP(self, credentials: Dict[str, str], typeOTP: OTPType) -> str:
         """
+        @deprecated:
+            Profile Tokens can't manage two-factor authentication. Use the TagoIO Admin.
+
         @description:
             Enable OTP (One-Time Password) for a given OTP Type (authenticator, sms, or email).
             You will be requested to confirm the operation with a pin code.
@@ -353,6 +372,7 @@ class Account(TagoIOModule):
             print(result)  # OTP enabled, confirmation required
             ```
         """
+        warnings.warn(OTP_DEPRECATION_NOTE, DeprecationWarning, stacklevel=2)
         result = self.doRequest(
             {
                 "path": f"/account/otp/{typeOTP}/enable",
@@ -363,10 +383,14 @@ class Account(TagoIOModule):
 
         return result
 
-    def disableOTP(self, credentials: Dict[str, str], typeOTP: OTPType) -> str:
+    def disableOTP(self, credentials: Dict[str, str], typeOTP: OTPType, pinCode: Optional[str] = None) -> str:
         """
+        @deprecated:
+            Profile Tokens can't manage two-factor authentication. Use the TagoIO Admin.
+
         @description:
             Disable OTP (One-Time Password) for a given OTP Type (authenticator, sms, or email).
+            Pass the current pin code for that OTP Type as pinCode.
 
         @see:
             https://help.tago.io/portal/en/kb/articles/526-two-factor-authentication
@@ -377,16 +401,22 @@ class Account(TagoIOModule):
             resources = Resources()
             result = resources.account.disableOTP(
                 {"email": "user@example.com", "password": "your-password"},
-                "authenticator"
+                "authenticator",
+                "123456"
             )
             print(result)  # OTP disabled successfully
             ```
         """
+        warnings.warn(OTP_DEPRECATION_NOTE, DeprecationWarning, stacklevel=2)
+        body = {**credentials}
+        if pinCode is not None:
+            body["pin_code"] = pinCode
+
         result = self.doRequest(
             {
                 "path": f"/account/otp/{typeOTP}/disable",
                 "method": "POST",
-                "body": credentials,
+                "body": body,
             }
         )
 
@@ -394,6 +424,9 @@ class Account(TagoIOModule):
 
     def confirmOTP(self, pinCode: str, typeOTP: OTPType) -> str:
         """
+        @deprecated:
+            Profile Tokens can't manage two-factor authentication. Use the TagoIO Admin.
+
         @description:
             Confirm OTP enabling process for a given OTP Type (authenticator, sms, or email).
 
@@ -408,6 +441,7 @@ class Account(TagoIOModule):
             print(result)  # OTP confirmed successfully
             ```
         """
+        warnings.warn(OTP_DEPRECATION_NOTE, DeprecationWarning, stacklevel=2)
         result = self.doRequest(
             {
                 "path": f"/account/otp/{typeOTP}/confirm",
