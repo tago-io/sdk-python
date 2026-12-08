@@ -178,6 +178,12 @@ ProfileTokenField = Literal[
 ]
 
 
+class ProfileTokenListFilter(TypedDict, total=False):
+    name: str
+    permission: PermissionOption
+    token: GenericToken
+
+
 class ProfileTokenListQuery(TypedDict, total=False):
     """Query object for listing Profile Tokens.
 
@@ -187,8 +193,8 @@ class ProfileTokenListQuery(TypedDict, total=False):
             "page": 1,
             "amount": 20,
             "fields": ["id", "name", "origin", "last_used_at"],
-            "filter": {"origin": "api"},
-            "orderBy": ["last_used_at", "desc"]
+            "filter": {"permission": "full"},
+            "orderBy": ["created_at", "desc"]
         }
     ```
     """
@@ -196,8 +202,8 @@ class ProfileTokenListQuery(TypedDict, total=False):
     page: int
     amount: int
     fields: list[ProfileTokenField]
-    filter: ProfileTokenDataList
-    orderBy: list[Union[ProfileTokenField, Literal["asc", "desc"]]]
+    filter: ProfileTokenListFilter
+    orderBy: list[Literal["name", "permission", "created_at", "asc", "desc"]]
 
 
 class TokenData(TypedDict):
