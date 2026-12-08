@@ -7,7 +7,7 @@ from tagoio_sdk.common.Common_Type import GenericID
 from tagoio_sdk.common.Common_Type import GenericToken
 from tagoio_sdk.common.Common_Type import ProfileTokenCreateResponse
 from tagoio_sdk.common.Common_Type import ProfileTokenDataList
-from tagoio_sdk.common.Common_Type import Query
+from tagoio_sdk.common.Common_Type import ProfileTokenListQuery
 from tagoio_sdk.common.Common_Type import TokenData
 from tagoio_sdk.common.tagoio_module import TagoIOModule
 from tagoio_sdk.modules.Resources.Profile_Type import AuditLog
@@ -102,7 +102,9 @@ class Profile(TagoIOModule):
         )
         return result
 
-    def tokenList(self, profileID: GenericID, queryObj: Optional[Query] = None) -> List[ProfileTokenDataList]:
+    def tokenList(
+        self, profileID: GenericID, queryObj: Optional[ProfileTokenListQuery] = None
+    ) -> List[ProfileTokenDataList]:
         """
         @description:
             Retrieves a list of all Profile Tokens associated with a specific profile.
@@ -375,7 +377,7 @@ class Profile(TagoIOModule):
             }
         )
 
-        result = dateParser(result, ["expire_date"])
+        result = dateParser(result, ["expire_time"])
 
         return result
 

@@ -152,13 +152,52 @@ class ProfileTokenDataList(TypedDict):
 
 
 class ProfileTokenCreateResponse(TypedDict):
+    token: GenericToken
     id: GenericID
     name: str
-    token: GenericToken
-    origin: str
-    last_used_at: Optional[datetime]
-    expire_date: ExpireTimeOption
+    profile: GenericID
     permission: PermissionOption
+    origin: str
+    created_by: Optional[str]
+    renew_count: int
+    last_used_at: Optional[datetime]
+    expire_time: NotRequired[datetime]
+    """Absent when the token never expires."""
+
+
+ProfileTokenField = Literal[
+    "id",
+    "name",
+    "token",
+    "permission",
+    "origin",
+    "expire_time",
+    "created_at",
+    "created_by",
+    "last_used_at",
+]
+
+
+class ProfileTokenListQuery(TypedDict, total=False):
+    """Query object for listing Profile Tokens.
+
+    Example:
+    ```python
+        {
+            "page": 1,
+            "amount": 20,
+            "fields": ["id", "name", "origin", "last_used_at"],
+            "filter": {"origin": "api"},
+            "orderBy": ["last_used_at", "desc"]
+        }
+    ```
+    """
+
+    page: int
+    amount: int
+    fields: list[ProfileTokenField]
+    filter: ProfileTokenDataList
+    orderBy: list[Union[ProfileTokenField, Literal["asc", "desc"]]]
 
 
 class TokenData(TypedDict):

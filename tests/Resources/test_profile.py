@@ -299,9 +299,15 @@ def mockTokenCreate() -> dict:
         "status": True,
         "result": {
             "token": "new-token-value",
+            "id": "token-id-123",
             "name": "API Access",
+            "profile": "profile-id-123",
             "permission": "full",
-            "expire_date": "2025-12-31T23:59:59.000Z",
+            "origin": "api",
+            "created_by": None,
+            "renew_count": 0,
+            "last_used_at": None,
+            "expire_time": "2025-12-31T23:59:59.000Z",
         },
     }
 
@@ -467,6 +473,21 @@ def testProfileMethodTokenCreate(requests_mock: Mocker) -> None:
 
     assert response["token"] == mockTokenCreate()["result"]["token"]
     assert isinstance(response, dict)
+
+
+def testProfileMethodTokenCreateParsesExpireTime(requests_mock: Mocker) -> None:
+    """expire_time is parsed as a datetime."""
+    requests_mock.post(
+        "https://api.tago.io/profile/profile-id-123/token", json=mockTokenCreate()
+    )
+
+    resources = Resources()
+    response = resources.profile.tokenCreate(
+        "profile-id-123", {"name": "API Access", "permission": "full"}
+    )
+
+    assert response["expire_time"] == datetime(2025, 12, 31, 23, 59, 59)
+    assert response["id"] == "token-id-123"
 
 
 def testProfileMethodTokenDeleteById(requests_mock: Mocker) -> None:
