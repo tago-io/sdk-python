@@ -1,13 +1,14 @@
 from typing import Dict
 from typing import List
 from typing import Optional
+from typing import Union
 
 from tagoio_sdk.common.Common_Type import GenericID
 from tagoio_sdk.common.Common_Type import GenericToken
+from tagoio_sdk.common.Common_Type import ProfileTokenCreateResponse
+from tagoio_sdk.common.Common_Type import ProfileTokenDataList
 from tagoio_sdk.common.Common_Type import Query
-from tagoio_sdk.common.Common_Type import TokenCreateResponse
 from tagoio_sdk.common.Common_Type import TokenData
-from tagoio_sdk.common.Common_Type import TokenDataList
 from tagoio_sdk.common.tagoio_module import TagoIOModule
 from tagoio_sdk.modules.Resources.Profile_Type import AuditLog
 from tagoio_sdk.modules.Resources.Profile_Type import AuditLogFilter
@@ -101,7 +102,7 @@ class Profile(TagoIOModule):
         )
         return result
 
-    def tokenList(self, profileID: GenericID, queryObj: Optional[Query] = None) -> List[TokenDataList]:
+    def tokenList(self, profileID: GenericID, queryObj: Optional[Query] = None) -> List[ProfileTokenDataList]:
         """
         @description:
             Retrieves a list of all tokens associated with a specific profile.
@@ -136,7 +137,7 @@ class Profile(TagoIOModule):
                 "method": "GET",
                 "params": {
                     "page": queryObj.get("page") or 1,
-                    "fields": queryObj.get("fields") or ["name", "token", "permission"],
+                    "fields": queryObj.get("fields") or ["id", "name", "token", "permission"],
                     "filter": queryObj.get("filter") or {},
                     "amount": queryObj.get("amount") or 20,
                     "orderBy": orderBy,
@@ -144,7 +145,7 @@ class Profile(TagoIOModule):
             }
         )
 
-        result = dateParserList(result, ["last_authorization", "expire_time", "created_at"])
+        result = dateParserList(result, ["last_authorization", "expire_time", "created_at", "last_used_at"])
 
         return result
 
@@ -338,7 +339,7 @@ class Profile(TagoIOModule):
 
         return result
 
-    def tokenCreate(self, profileID: GenericID, tokenParams: TokenData) -> TokenCreateResponse:
+    def tokenCreate(self, profileID: GenericID, tokenParams: TokenData) -> ProfileTokenCreateResponse:
         """
         @description:
             Creates a new authentication token for the specified profile.
@@ -372,10 +373,11 @@ class Profile(TagoIOModule):
 
         return result
 
-    def tokenDelete(self, profileID: GenericID, token: GenericToken) -> str:
+    def tokenDelete(self, profileID: GenericID, token: Union[GenericID, GenericToken]) -> str:
         """
         @description:
             Revokes and removes an authentication token from the profile.
+            Pass the token ID. The token value is also accepted.
 
         @see:
             https://help.tago.io/portal/en/kb/articles/495-account-token Account Token
@@ -383,7 +385,7 @@ class Profile(TagoIOModule):
         @example:
             ```python
             resources = Resources({"token": "YOUR-PROFILE-TOKEN"})
-            result = resources.profile.tokenDelete("profile-id-123", "token-xyz")
+            result = resources.profile.tokenDelete("profile-id-123", "token-id-123")
             print(result)  # Token Successfully Removed
             ```
         """

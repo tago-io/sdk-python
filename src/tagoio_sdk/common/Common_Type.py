@@ -1,5 +1,6 @@
 from datetime import datetime
 from typing import Literal
+from typing import NotRequired
 from typing import Optional
 from typing import TypedDict
 from typing import Union
@@ -133,6 +134,31 @@ class TokenDataList(TypedDict):
     ref_id: str
     created_at: datetime
     created_by: Optional[str]
+
+
+class ProfileTokenDataList(TypedDict):
+    """A Profile Token as listed by the API. Only the requested fields are present."""
+
+    id: GenericID
+    name: str
+    permission: PermissionOption
+    origin: str
+    expire_time: ExpireTimeOption
+    created_at: datetime
+    created_by: Optional[str]
+    last_used_at: Optional[datetime]
+    token: NotRequired[GenericToken]
+    """Older servers answer the token value here; newer servers answer the token ID."""
+
+
+class ProfileTokenCreateResponse(TypedDict):
+    id: GenericID
+    name: str
+    token: GenericToken
+    origin: str
+    last_used_at: Optional[datetime]
+    expire_date: ExpireTimeOption
+    permission: PermissionOption
 
 
 class TokenData(TypedDict):

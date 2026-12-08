@@ -1,8 +1,10 @@
 import os
 
+from datetime import datetime
+
 from requests_mock.mocker import Mocker
 
-from tagoio_sdk.common.Common_Type import TokenDataList
+from tagoio_sdk.common.Common_Type import ProfileTokenDataList
 from tagoio_sdk.modules.Resources.Profile_Type import ProfileInfo
 from tagoio_sdk.modules.Resources.Profile_Type import ProfileSummary
 from tagoio_sdk.modules.Resources.Resources import Resources
@@ -107,16 +109,19 @@ def mockProfileSummary() -> ProfileSummary:
     }
 
 
-def mockTokenDataList() -> list[TokenDataList]:
+def mockTokenDataList() -> list[ProfileTokenDataList]:
     return {
         "status": True,
         "result": [
             {
+                "id": "token_id_1",
                 "name": "Token Name",
                 "permission": "full",
-                "token": "token_profile_id",
+                "token": "token_id_1",
+                "origin": "api",
                 "expire_time": "2023-06-07T01:43:45.951Z",
                 "created_at": "2023-03-07T01:43:45.952Z",
+                "last_used_at": "2023-05-01T10:00:00.000Z",
             },
             {
                 "name": "Token Name",
@@ -189,6 +194,31 @@ def testProfileMethodTokenList(requests_mock: Mocker) -> None:
     assert response[1]["token"] == mockTokenDataList()["result"][1]["token"]
     assert isinstance(response, list)
     assert isinstance(response[1], dict)
+
+
+def testProfileMethodTokenListDefaultFields(requests_mock: Mocker) -> None:
+    """The default fields include the token ID."""
+    adapter = requests_mock.get(
+        "https://api.tago.io/profile/profile_id/token", json=mockTokenDataList()
+    )
+
+    resources = Resources()
+    resources.profile.tokenList(profileID="profile_id")
+
+    assert adapter.last_request.qs["fields"] == ["id", "name", "token", "permission"]
+
+
+def testProfileMethodTokenListParsesLastUsedAt(requests_mock: Mocker) -> None:
+    """last_used_at is parsed as a datetime."""
+    requests_mock.get(
+        "https://api.tago.io/profile/profile_id/token", json=mockTokenDataList()
+    )
+
+    resources = Resources()
+    response = resources.profile.tokenList(profileID="profile_id")
+
+    assert response[0]["id"] == "token_id_1"
+    assert response[0]["last_used_at"] == datetime(2023, 5, 1, 10, 0)
 
 
 def mockProfileCreate() -> dict:
@@ -437,6 +467,21 @@ def testProfileMethodTokenCreate(requests_mock: Mocker) -> None:
 
     assert response["token"] == mockTokenCreate()["result"]["token"]
     assert isinstance(response, dict)
+
+
+def testProfileMethodTokenDeleteById(requests_mock: Mocker) -> None:
+    """The token ID goes in the request path."""
+    adapter = requests_mock.delete(
+        "https://api.tago.io/profile/profile-id-123/token/token-id-456",
+        json=mockTokenDelete(),
+    )
+
+    resources = Resources()
+    response = resources.profile.tokenDelete("profile-id-123", "token-id-456")
+
+    assert adapter.called_once
+    assert adapter.last_request.path == "/profile/profile-id-123/token/token-id-456"
+    assert response == mockTokenDelete()["result"]
 
 
 def testProfileMethodTokenDelete(requests_mock: Mocker) -> None:
