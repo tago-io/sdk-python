@@ -217,6 +217,7 @@ class Notifications(TagoIOModule):
             Registers a mobile device for push notifications.
         @note:
             **This is used internally for mobile applications**
+            A Profile Token with read permission is refused here. Use a token with write or full permission.
         """
         result = self.doRequest(
             {
@@ -237,6 +238,7 @@ class Notifications(TagoIOModule):
             Removes a mobile device from push notification service.
         @note:
             **This is used internally for mobile applications**
+            A Profile Token with read permission is refused here. Use a token with write or full permission.
         """
         result = self.doRequest(
             {

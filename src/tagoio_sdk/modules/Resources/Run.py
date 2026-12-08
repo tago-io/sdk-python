@@ -285,6 +285,9 @@ class Run(TagoIOModule):
         @description:
             Generates a login token to authenticate as a specific Run user.
 
+        @note:
+            A Profile Token with read permission is refused here. Use a token with write or full permission.
+
         @example:
             If receive an error "Authorization Denied", check policy **Run User** / **Login as user** in Access Management.
             ```python

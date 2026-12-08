@@ -31,7 +31,7 @@ class Account(TagoIOModule):
             https://api.docs.tago.io/#d1b06528-75e6-4dfc-80fb-9a553a26ea3b
 
         @example:
-            If receive an error "Authorization Denied", check your account token permissions.
+            If receive an error "Authorization Denied", check your Profile Token permissions.
             ```python
             resources = Resources()
             account_info = resources.account.info()
@@ -60,7 +60,7 @@ class Account(TagoIOModule):
             https://api.docs.tago.io/#d1b06528-75e6-4dfc-80fb-9a553a26ea3b
 
         @example:
-            If receive an error "Authorization Denied", check your account token permissions.
+            If receive an error "Authorization Denied", check your Profile Token permissions.
             ```python
             resources = Resources()
             result = resources.account.edit({
@@ -91,7 +91,7 @@ class Account(TagoIOModule):
             https://help.tago.io/portal/en/kb/articles/210-deleting-your-account
 
         @example:
-            If receive an error "Authorization Denied", check your account token permissions.
+            If receive an error "Authorization Denied", check your Profile Token permissions.
             ```python
             resources = Resources()
             result = resources.account.delete()
@@ -111,10 +111,10 @@ class Account(TagoIOModule):
     def tokenCreate(tokenParams: TokenCreateInfo, region: Optional[Regions] = None) -> Dict[str, GenericToken]:
         """
         @description:
-            Generates and retrieves a new token for the account.
+            Generates and retrieves a new Profile Token for the account.
 
         @see:
-            https://help.tago.io/portal/en/kb/articles/495-account-token
+            https://help.tago.io/portal/en/kb/articles/495-account-token Profile Token
 
         @example:
             ```python
@@ -215,7 +215,7 @@ class Account(TagoIOModule):
             https://help.tago.io/portal/en/kb/articles/209-resetting-my-password
 
         @example:
-            If receive an error "Authorization Denied", check your account token permissions.
+            If receive an error "Authorization Denied", check your Profile Token permissions.
             ```python
             resources = Resources()
             result = resources.account.passwordChange("new-secure-password")
@@ -362,7 +362,7 @@ class Account(TagoIOModule):
             https://help.tago.io/portal/en/kb/articles/526-two-factor-authentication
 
         @example:
-            If receive an error "Authorization Denied", check your account token permissions.
+            If receive an error "Authorization Denied", check your Profile Token permissions.
             ```python
             resources = Resources()
             result = resources.account.enableOTP(
@@ -396,7 +396,7 @@ class Account(TagoIOModule):
             https://help.tago.io/portal/en/kb/articles/526-two-factor-authentication
 
         @example:
-            If receive an error "Authorization Denied", check your account token permissions.
+            If receive an error "Authorization Denied", check your Profile Token permissions.
             ```python
             resources = Resources()
             result = resources.account.disableOTP(
@@ -434,7 +434,7 @@ class Account(TagoIOModule):
             https://help.tago.io/portal/en/kb/articles/526-two-factor-authentication
 
         @example:
-            If receive an error "Authorization Denied", check your account token permissions.
+            If receive an error "Authorization Denied", check your Profile Token permissions.
             ```python
             resources = Resources()
             result = resources.account.confirmOTP("123456", "email")
