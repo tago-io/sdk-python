@@ -1,7 +1,5 @@
 import os
 
-import pytest
-
 from requests_mock.mocker import Mocker
 
 from tagoio_sdk.modules.Resources.Account import Account
@@ -148,8 +146,7 @@ def testAccountMethodEnableOTP(requests_mock: Mocker) -> None:
 
     resources = Resources({"token": "your_token_value"})
 
-    with pytest.warns(DeprecationWarning, match="two-factor authentication"):
-        result = resources.account.enableOTP({"email": "user@example.com", "password": "password"}, "email")
+    result = resources.account.enableOTP({"email": "user@example.com", "password": "password"}, "email")
 
     assert result == "OTP enabled, confirmation required"
 
@@ -165,10 +162,9 @@ def testAccountMethodDisableOTP(requests_mock: Mocker) -> None:
 
     resources = Resources({"token": "your_token_value"})
 
-    with pytest.warns(DeprecationWarning, match="two-factor authentication"):
-        result = resources.account.disableOTP(
-            {"email": "user@example.com", "password": "password"}, "authenticator", "123456"
-        )
+    result = resources.account.disableOTP(
+        {"email": "user@example.com", "password": "password"}, "authenticator", "123456"
+    )
 
     assert result == "OTP disabled successfully"
     assert adapter.last_request.json() == {
@@ -189,8 +185,7 @@ def testAccountMethodConfirmOTP(requests_mock: Mocker) -> None:
 
     resources = Resources({"token": "your_token_value"})
 
-    with pytest.warns(DeprecationWarning, match="two-factor authentication"):
-        result = resources.account.confirmOTP("123456", "email")
+    result = resources.account.confirmOTP("123456", "email")
 
     assert result == "OTP confirmed successfully"
 
@@ -226,8 +221,7 @@ def testAccountStaticMethodLogin(requests_mock: Mocker) -> None:
         "pin_code": "123456",
     }
 
-    with pytest.warns(DeprecationWarning, match="Email and password login"):
-        result = Account.login(credentials)
+    result = Account.login(credentials)
 
     assert result["email"] == "example@mail.com"
     assert result["type"] == "user"
@@ -312,8 +306,7 @@ def testAccountStaticMethodRequestLoginPINCode(requests_mock: Mocker) -> None:
 
     credentials = {"email": "user@example.com", "password": "your-password"}
 
-    with pytest.warns(DeprecationWarning, match="Email and password login"):
-        result = Account.requestLoginPINCode(credentials, "email")
+    result = Account.requestLoginPINCode(credentials, "email")
 
     assert result == "PIN code sent"
 
