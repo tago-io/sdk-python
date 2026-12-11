@@ -1,13 +1,14 @@
 from typing import Dict
 from typing import List
 from typing import Optional
+from typing import Union
 
 from tagoio_sdk.common.Common_Type import GenericID
 from tagoio_sdk.common.Common_Type import GenericToken
-from tagoio_sdk.common.Common_Type import Query
-from tagoio_sdk.common.Common_Type import TokenCreateResponse
+from tagoio_sdk.common.Common_Type import ProfileTokenCreateResponse
+from tagoio_sdk.common.Common_Type import ProfileTokenDataList
+from tagoio_sdk.common.Common_Type import ProfileTokenListQuery
 from tagoio_sdk.common.Common_Type import TokenData
-from tagoio_sdk.common.Common_Type import TokenDataList
 from tagoio_sdk.common.tagoio_module import TagoIOModule
 from tagoio_sdk.modules.Resources.Profile_Type import AuditLog
 from tagoio_sdk.modules.Resources.Profile_Type import AuditLogFilter
@@ -101,13 +102,17 @@ class Profile(TagoIOModule):
         )
         return result
 
-    def tokenList(self, profileID: GenericID, queryObj: Optional[Query] = None) -> List[TokenDataList]:
+    def tokenList(
+        self, profileID: GenericID, queryObj: Optional[ProfileTokenListQuery] = None
+    ) -> List[ProfileTokenDataList]:
         """
         @description:
-            Retrieves a list of all tokens associated with a specific profile.
+            Retrieves a list of all Profile Tokens associated with a specific profile.
+            Older servers answer the token value in "token". Newer servers never list the value: asking for
+            "token" answers "id", so read "id".
 
         @see:
-            https://help.tago.io/portal/en/kb/articles/495-account-token Account Token
+            https://help.tago.io/portal/en/kb/articles/495-account-token Profile Token
 
         @example:
             ```python
@@ -115,9 +120,9 @@ class Profile(TagoIOModule):
             result = resources.profile.tokenList("profile-id-123", {
                 "page": 1,
                 "amount": 20,
-                "fields": ["name", "token", "permission"]
+                "fields": ["id", "name", "token", "permission"]
             })
-            print(result)  # [{'name': 'Token #1', 'token': 'token-value', 'permission': 'full', ...}, ...]
+            print(result)  # [{'id': 'token-id-123', 'name': 'Token #1', 'permission': 'full'}, ...]
             ```
         """
 
@@ -136,7 +141,7 @@ class Profile(TagoIOModule):
                 "method": "GET",
                 "params": {
                     "page": queryObj.get("page") or 1,
-                    "fields": queryObj.get("fields") or ["name", "token", "permission"],
+                    "fields": queryObj.get("fields") or ["id", "name", "token", "permission"],
                     "filter": queryObj.get("filter") or {},
                     "amount": queryObj.get("amount") or 20,
                     "orderBy": orderBy,
@@ -144,7 +149,7 @@ class Profile(TagoIOModule):
             }
         )
 
-        result = dateParserList(result, ["last_authorization", "expire_time", "created_at"])
+        result = dateParserList(result, ["expire_time", "created_at", "last_used_at"])
 
         return result
 
@@ -338,13 +343,18 @@ class Profile(TagoIOModule):
 
         return result
 
-    def tokenCreate(self, profileID: GenericID, tokenParams: TokenData) -> TokenCreateResponse:
+    def tokenCreate(self, profileID: GenericID, tokenParams: TokenData) -> ProfileTokenCreateResponse:
         """
         @description:
-            Creates a new authentication token for the specified profile.
+            Creates a new Profile Token for the specified profile.
+            Newer servers return the token value only in this response, so store it when you create it.
+
+            A Profile Token with read permission is refused by devices.create, run.loginAsUser,
+            notifications.registerDevice and notifications.unRegisterDevice, and by entity create, edit and schema
+            requests. Use a token with write or full permission for those.
 
         @see:
-            https://help.tago.io/portal/en/kb/articles/495-account-token Account Token
+            https://help.tago.io/portal/en/kb/articles/495-account-token Profile Token
             https://help.tago.io/portal/en/kb/articles/526-two-factor-authentication Two-Factor Authentication (2FA)
 
         @example:
@@ -357,7 +367,7 @@ class Profile(TagoIOModule):
                 "email": "example@email.com",
                 "password": "your-password"
             })
-            print(result)  # {'token': 'token-value', 'name': 'API Access', ...}
+            print(result)  # {'id': 'token-id-123', 'token': 'tagop_...', 'name': 'API Access', 'permission': 'full', ...}
             ```
         """
         result = self.doRequest(
@@ -368,22 +378,23 @@ class Profile(TagoIOModule):
             }
         )
 
-        result = dateParser(result, ["expire_date"])
+        result = dateParser(result, ["expire_time"])
 
         return result
 
-    def tokenDelete(self, profileID: GenericID, token: GenericToken) -> str:
+    def tokenDelete(self, profileID: GenericID, token: Union[GenericID, GenericToken]) -> str:
         """
         @description:
-            Revokes and removes an authentication token from the profile.
+            Revokes and removes a Profile Token from the profile.
+            Pass the token ID. The token value is also accepted.
 
         @see:
-            https://help.tago.io/portal/en/kb/articles/495-account-token Account Token
+            https://help.tago.io/portal/en/kb/articles/495-account-token Profile Token
 
         @example:
             ```python
             resources = Resources({"token": "YOUR-PROFILE-TOKEN"})
-            result = resources.profile.tokenDelete("profile-id-123", "token-xyz")
+            result = resources.profile.tokenDelete("profile-id-123", "token-id-123")
             print(result)  # Token Successfully Removed
             ```
         """

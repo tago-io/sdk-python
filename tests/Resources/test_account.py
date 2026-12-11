@@ -158,13 +158,20 @@ def testAccountMethodDisableOTP(requests_mock: Mocker) -> None:
         "result": "OTP disabled successfully",
     }
 
-    requests_mock.post("https://api.tago.io/account/otp/authenticator/disable", json=mock_response)
+    adapter = requests_mock.post("https://api.tago.io/account/otp/authenticator/disable", json=mock_response)
 
     resources = Resources({"token": "your_token_value"})
 
-    result = resources.account.disableOTP({"email": "user@example.com", "password": "password"}, "authenticator")
+    result = resources.account.disableOTP(
+        {"email": "user@example.com", "password": "password"}, "authenticator", "123456"
+    )
 
     assert result == "OTP disabled successfully"
+    assert adapter.last_request.json() == {
+        "email": "user@example.com",
+        "password": "password",
+        "pin_code": "123456",
+    }
 
 
 def testAccountMethodConfirmOTP(requests_mock: Mocker) -> None:
