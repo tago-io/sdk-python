@@ -368,7 +368,8 @@ class Account(TagoIOModule):
         """
         @description:
             Disable OTP (One-Time Password) for a given OTP Type (authenticator, sms, or email).
-            Pass the current pin code for that OTP Type as pinCode.
+            Pass the current pin code for that OTP Type, or an unused recovery code, as pinCode.
+            Current servers require it; older servers ignore it.
             Needs a token from an email and password sign-in. A Profile Token created for the API is refused.
 
         @see:

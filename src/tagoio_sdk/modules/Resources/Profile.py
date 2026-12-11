@@ -108,7 +108,8 @@ class Profile(TagoIOModule):
         """
         @description:
             Retrieves a list of all Profile Tokens associated with a specific profile.
-            Newer servers answer the token ID in the "token" field; older servers answer the token value.
+            Older servers answer the token value in "token". Newer servers never list the value: asking for
+            "token" answers "id", so read "id".
 
         @see:
             https://help.tago.io/portal/en/kb/articles/495-account-token Profile Token
@@ -121,7 +122,7 @@ class Profile(TagoIOModule):
                 "amount": 20,
                 "fields": ["id", "name", "token", "permission"]
             })
-            print(result)  # [{'id': 'token-id-123', 'name': 'Token #1', 'token': 'token-id-123', 'permission': 'full'}, ...]
+            print(result)  # [{'id': 'token-id-123', 'name': 'Token #1', 'permission': 'full'}, ...]
             ```
         """
 
@@ -148,7 +149,7 @@ class Profile(TagoIOModule):
             }
         )
 
-        result = dateParserList(result, ["last_authorization", "expire_time", "created_at", "last_used_at"])
+        result = dateParserList(result, ["expire_time", "created_at", "last_used_at"])
 
         return result
 

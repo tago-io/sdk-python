@@ -142,13 +142,14 @@ class ProfileTokenDataList(TypedDict):
     id: GenericID
     name: str
     permission: PermissionOption
-    origin: str
+    origin: NotRequired[str]
+    """Not available as a list field."""
     expire_time: ExpireTimeOption
     created_at: datetime
     created_by: Optional[str]
     last_used_at: Optional[datetime]
     token: NotRequired[GenericToken]
-    """Older servers answer the token value here; newer servers answer the token ID."""
+    """The token value, answered by older servers only. Newer servers never list it: asking for "token" answers "id"."""
 
 
 class ProfileTokenCreateResponse(TypedDict):
@@ -170,7 +171,6 @@ ProfileTokenField = Literal[
     "name",
     "token",
     "permission",
-    "origin",
     "expire_time",
     "created_at",
     "created_by",
@@ -192,7 +192,7 @@ class ProfileTokenListQuery(TypedDict, total=False):
         {
             "page": 1,
             "amount": 20,
-            "fields": ["id", "name", "origin", "last_used_at"],
+            "fields": ["id", "name", "permission", "last_used_at"],
             "filter": {"permission": "full"},
             "orderBy": ["created_at", "desc"]
         }

@@ -117,8 +117,6 @@ def mockTokenDataList() -> list[ProfileTokenDataList]:
                 "id": "token_id_1",
                 "name": "Token Name",
                 "permission": "full",
-                "token": "token_id_1",
-                "origin": "api",
                 "expire_time": "2023-06-07T01:43:45.951Z",
                 "created_at": "2023-03-07T01:43:45.952Z",
                 "last_used_at": "2023-05-01T10:00:00.000Z",
