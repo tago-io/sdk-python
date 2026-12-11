@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 2
 requires-python = ">=3.11"
 
 [[package]]
@@ -421,7 +421,7 @@ wheels = [
 
 [[package]]
 name = "tagoio-sdk"
-version = "5.1.10"
+version = "5.1.11"
 source = { editable = "." }
 dependencies = [
     { name = "python-dateutil" },
