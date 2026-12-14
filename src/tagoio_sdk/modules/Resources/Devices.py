@@ -96,6 +96,9 @@ class Devices(TagoIOModule):
         @description:
             Creates a new device in the account with specified configuration and returns device credentials.
 
+        @note:
+            A Profile Token with read permission is refused here. Use a token with write or full permission.
+
         @see:
             https://help.tago.io/portal/en/kb/articles/478-devices Devices Overview
             https://help.tago.io/portal/en/kb/articles/481-device-types Device Types

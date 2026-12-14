@@ -2,6 +2,7 @@ from typing import Dict
 from typing import Optional
 
 from tagoio_sdk.common.Common_Type import GenericToken
+from tagoio_sdk.common.Common_Type import ProfileTokenCreateResponse
 from tagoio_sdk.common.tagoio_module import TagoIOModule
 from tagoio_sdk.modules.Resources.Account_Types import AccountCreateInfo
 from tagoio_sdk.modules.Resources.Account_Types import AccountInfo
@@ -23,7 +24,7 @@ class Account(TagoIOModule):
             https://api.docs.tago.io/#d1b06528-75e6-4dfc-80fb-9a553a26ea3b
 
         @example:
-            If receive an error "Authorization Denied", check your account token permissions.
+            If receive an error "Authorization Denied", check your Profile Token permissions.
             ```python
             resources = Resources()
             account_info = resources.account.info()
@@ -52,7 +53,7 @@ class Account(TagoIOModule):
             https://api.docs.tago.io/#d1b06528-75e6-4dfc-80fb-9a553a26ea3b
 
         @example:
-            If receive an error "Authorization Denied", check your account token permissions.
+            If receive an error "Authorization Denied", check your Profile Token permissions.
             ```python
             resources = Resources()
             result = resources.account.edit({
@@ -83,7 +84,7 @@ class Account(TagoIOModule):
             https://help.tago.io/portal/en/kb/articles/210-deleting-your-account
 
         @example:
-            If receive an error "Authorization Denied", check your account token permissions.
+            If receive an error "Authorization Denied", check your Profile Token permissions.
             ```python
             resources = Resources()
             result = resources.account.delete()
@@ -100,13 +101,13 @@ class Account(TagoIOModule):
         return result
 
     @staticmethod
-    def tokenCreate(tokenParams: TokenCreateInfo, region: Optional[Regions] = None) -> Dict[str, GenericToken]:
+    def tokenCreate(tokenParams: TokenCreateInfo, region: Optional[Regions] = None) -> ProfileTokenCreateResponse:
         """
         @description:
-            Generates and retrieves a new token for the account.
+            Generates and retrieves a new Profile Token for the account.
 
         @see:
-            https://help.tago.io/portal/en/kb/articles/495-account-token
+            https://help.tago.io/portal/en/kb/articles/495-account-token Profile Token
 
         @example:
             ```python
@@ -120,7 +121,7 @@ class Account(TagoIOModule):
                 "otp_type": "email",
                 "name": "My API Token"
             })
-            print(token_result["token"])  # your-new-token-123
+            print(token_result["token"])  # tagop_...
             ```
         """
         result = TagoIOModule.doRequestAnonymous(
@@ -131,6 +132,7 @@ class Account(TagoIOModule):
             },
             region,
         )
+        result = dateParser(result, ["expire_time"])
 
         return result
 
@@ -203,7 +205,7 @@ class Account(TagoIOModule):
             https://help.tago.io/portal/en/kb/articles/209-resetting-my-password
 
         @example:
-            If receive an error "Authorization Denied", check your account token permissions.
+            If receive an error "Authorization Denied", check your Profile Token permissions.
             ```python
             resources = Resources()
             result = resources.account.passwordChange("new-secure-password")
@@ -338,12 +340,13 @@ class Account(TagoIOModule):
         @description:
             Enable OTP (One-Time Password) for a given OTP Type (authenticator, sms, or email).
             You will be requested to confirm the operation with a pin code.
+            Needs a token from an email and password sign-in. A Profile Token created for the API is refused.
 
         @see:
             https://help.tago.io/portal/en/kb/articles/526-two-factor-authentication
 
         @example:
-            If receive an error "Authorization Denied", check your account token permissions.
+            If receive an error "Authorization Denied", check your Profile Token permissions.
             ```python
             resources = Resources()
             result = resources.account.enableOTP(
@@ -363,30 +366,38 @@ class Account(TagoIOModule):
 
         return result
 
-    def disableOTP(self, credentials: Dict[str, str], typeOTP: OTPType) -> str:
+    def disableOTP(self, credentials: Dict[str, str], typeOTP: OTPType, pinCode: Optional[str] = None) -> str:
         """
         @description:
             Disable OTP (One-Time Password) for a given OTP Type (authenticator, sms, or email).
+            Pass the current pin code for that OTP Type, or an unused recovery code, as pinCode.
+            Current servers require it; older servers ignore it.
+            Needs a token from an email and password sign-in. A Profile Token created for the API is refused.
 
         @see:
             https://help.tago.io/portal/en/kb/articles/526-two-factor-authentication
 
         @example:
-            If receive an error "Authorization Denied", check your account token permissions.
+            If receive an error "Authorization Denied", check your Profile Token permissions.
             ```python
             resources = Resources()
             result = resources.account.disableOTP(
                 {"email": "user@example.com", "password": "your-password"},
-                "authenticator"
+                "authenticator",
+                "123456"
             )
             print(result)  # OTP disabled successfully
             ```
         """
+        body = {**credentials}
+        if pinCode is not None:
+            body["pin_code"] = pinCode
+
         result = self.doRequest(
             {
                 "path": f"/account/otp/{typeOTP}/disable",
                 "method": "POST",
-                "body": credentials,
+                "body": body,
             }
         )
 
@@ -396,12 +407,13 @@ class Account(TagoIOModule):
         """
         @description:
             Confirm OTP enabling process for a given OTP Type (authenticator, sms, or email).
+            Needs a token from an email and password sign-in. A Profile Token created for the API is refused.
 
         @see:
             https://help.tago.io/portal/en/kb/articles/526-two-factor-authentication
 
         @example:
-            If receive an error "Authorization Denied", check your account token permissions.
+            If receive an error "Authorization Denied", check your Profile Token permissions.
             ```python
             resources = Resources()
             result = resources.account.confirmOTP("123456", "email")

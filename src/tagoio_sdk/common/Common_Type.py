@@ -1,5 +1,6 @@
 from datetime import datetime
 from typing import Literal
+from typing import NotRequired
 from typing import Optional
 from typing import TypedDict
 from typing import Union
@@ -133,6 +134,80 @@ class TokenDataList(TypedDict):
     ref_id: str
     created_at: datetime
     created_by: Optional[str]
+
+
+class ProfileTokenDataList(TypedDict, total=False):
+    """A Profile Token as listed by the API. Only the requested fields are present, and older servers never send "id"."""
+
+    id: GenericID
+    name: str
+    permission: PermissionOption
+    origin: str
+    """Not available as a list field."""
+    expire_time: ExpireTimeOption
+    created_at: datetime
+    created_by: Optional[str]
+    last_used_at: Optional[datetime]
+    token: GenericToken
+    """The token value, answered by older servers only. Newer servers never list it: asking for "token" answers "id"."""
+
+
+class ProfileTokenCreateResponse(TypedDict):
+    """A Profile Token as created. Store "token": newer servers never show the value again."""
+
+    token: GenericToken
+    id: NotRequired[GenericID]
+    """Id of the token. Absent from older servers and from sign-in tokens (origin "admin", "mobile" or "tagocore")."""
+    name: str
+    profile: GenericID
+    permission: PermissionOption
+    origin: str
+    created_by: Optional[str]
+    renew_count: int
+    last_used_at: NotRequired[Optional[datetime]]
+    """Present wherever "id" is; None for a new token."""
+    expire_time: NotRequired[datetime]
+    """Absent when the token never expires."""
+
+
+ProfileTokenField = Literal[
+    "id",
+    "name",
+    "token",
+    "permission",
+    "expire_time",
+    "created_at",
+    "created_by",
+    "last_used_at",
+]
+
+
+class ProfileTokenListFilter(TypedDict, total=False):
+    name: str
+    permission: PermissionOption
+    token: GenericToken
+
+
+class ProfileTokenListQuery(TypedDict, total=False):
+    """Query object for listing Profile Tokens.
+
+    Example:
+    ```python
+        {
+            "page": 1,
+            "amount": 20,
+            "fields": ["id", "name", "permission", "last_used_at"],
+            "filter": {"permission": "full"},
+            "orderBy": ["created_at", "desc"]
+        }
+    ```
+    """
+
+    page: int
+    amount: int
+    fields: list[ProfileTokenField]
+    filter: ProfileTokenListFilter
+    orderBy: list[Literal["name", "permission", "created_at", "asc", "desc"]]
 
 
 class TokenData(TypedDict):
