@@ -1,5 +1,6 @@
 from datetime import datetime
 from typing import Literal
+from typing import NotRequired
 from typing import Optional
 from typing import TypedDict
 
@@ -65,6 +66,8 @@ class TokenCreateInfo(TypedDict):
     pin_code: str
     otp_type: OTPType
     name: str
+    expire_time: NotRequired[str]
+    origin: NotRequired[str]
 
 
 class LoginCredentials(TypedDict):

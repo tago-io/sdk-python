@@ -1,5 +1,7 @@
 import os
 
+from datetime import datetime
+
 from requests_mock.mocker import Mocker
 
 from tagoio_sdk.modules.Resources.Account import Account
@@ -63,7 +65,18 @@ def mockLoginResponse() -> dict:
 def mockTokenCreateResponse() -> dict:
     return {
         "status": True,
-        "result": {"token": "new-generated-token-123"},
+        "result": {
+            "token": "new-generated-token-123",
+            "name": "My API Token",
+            "profile": "profile-id-123",
+            "expire_time": "2027-03-14T00:00:00.000Z",
+            "created_by": "account-id-123",
+            "permission": "full",
+            "origin": "api",
+            "renew_count": 0,
+            "id": "token-id-123",
+            "last_used_at": None,
+        },
     }
 
 
@@ -158,13 +171,34 @@ def testAccountMethodDisableOTP(requests_mock: Mocker) -> None:
         "result": "OTP disabled successfully",
     }
 
-    requests_mock.post("https://api.tago.io/account/otp/authenticator/disable", json=mock_response)
+    adapter = requests_mock.post("https://api.tago.io/account/otp/authenticator/disable", json=mock_response)
 
     resources = Resources({"token": "your_token_value"})
 
-    result = resources.account.disableOTP({"email": "user@example.com", "password": "password"}, "authenticator")
+    result = resources.account.disableOTP(
+        {"email": "user@example.com", "password": "password"}, "authenticator", "123456"
+    )
 
     assert result == "OTP disabled successfully"
+    assert adapter.last_request.json() == {
+        "email": "user@example.com",
+        "password": "password",
+        "pin_code": "123456",
+    }
+
+
+def testAccountMethodDisableOTPWithoutPinCode(requests_mock: Mocker) -> None:
+    """Test disableOTP sends only the credentials when no pin code is given."""
+    adapter = requests_mock.post(
+        "https://api.tago.io/account/otp/authenticator/disable",
+        json={"status": True, "result": "OTP disabled successfully"},
+    )
+
+    resources = Resources({"token": "your_token_value"})
+
+    resources.account.disableOTP({"email": "user@example.com", "password": "password"}, "authenticator")
+
+    assert adapter.last_request.json() == {"email": "user@example.com", "password": "password"}
 
 
 def testAccountMethodConfirmOTP(requests_mock: Mocker) -> None:
@@ -200,6 +234,8 @@ def testAccountStaticMethodTokenCreate(requests_mock: Mocker) -> None:
     result = Account.tokenCreate(token_params)
 
     assert result["token"] == "new-generated-token-123"
+    assert result["id"] == "token-id-123"
+    assert result["expire_time"] == datetime(2027, 3, 14)
 
 
 def testAccountStaticMethodLogin(requests_mock: Mocker) -> None:
