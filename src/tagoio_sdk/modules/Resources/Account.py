@@ -2,6 +2,7 @@ from typing import Dict
 from typing import Optional
 
 from tagoio_sdk.common.Common_Type import GenericToken
+from tagoio_sdk.common.Common_Type import ProfileTokenCreateResponse
 from tagoio_sdk.common.tagoio_module import TagoIOModule
 from tagoio_sdk.modules.Resources.Account_Types import AccountCreateInfo
 from tagoio_sdk.modules.Resources.Account_Types import AccountInfo
@@ -100,7 +101,7 @@ class Account(TagoIOModule):
         return result
 
     @staticmethod
-    def tokenCreate(tokenParams: TokenCreateInfo, region: Optional[Regions] = None) -> Dict[str, GenericToken]:
+    def tokenCreate(tokenParams: TokenCreateInfo, region: Optional[Regions] = None) -> ProfileTokenCreateResponse:
         """
         @description:
             Generates and retrieves a new Profile Token for the account.
@@ -120,7 +121,7 @@ class Account(TagoIOModule):
                 "otp_type": "email",
                 "name": "My API Token"
             })
-            print(token_result["token"])  # your-new-token-123
+            print(token_result["token"])  # tagop_...
             ```
         """
         result = TagoIOModule.doRequestAnonymous(
@@ -131,6 +132,7 @@ class Account(TagoIOModule):
             },
             region,
         )
+        result = dateParser(result, ["expire_time"])
 
         return result
 

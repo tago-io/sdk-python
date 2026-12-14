@@ -136,32 +136,36 @@ class TokenDataList(TypedDict):
     created_by: Optional[str]
 
 
-class ProfileTokenDataList(TypedDict):
-    """A Profile Token as listed by the API. Only the requested fields are present."""
+class ProfileTokenDataList(TypedDict, total=False):
+    """A Profile Token as listed by the API. Only the requested fields are present, and older servers never send "id"."""
 
     id: GenericID
     name: str
     permission: PermissionOption
-    origin: NotRequired[str]
+    origin: str
     """Not available as a list field."""
     expire_time: ExpireTimeOption
     created_at: datetime
     created_by: Optional[str]
     last_used_at: Optional[datetime]
-    token: NotRequired[GenericToken]
+    token: GenericToken
     """The token value, answered by older servers only. Newer servers never list it: asking for "token" answers "id"."""
 
 
 class ProfileTokenCreateResponse(TypedDict):
+    """A Profile Token as created. Store "token": newer servers never show the value again."""
+
     token: GenericToken
-    id: GenericID
+    id: NotRequired[GenericID]
+    """Id of the token. Absent from older servers and from sign-in tokens (origin "admin", "mobile" or "tagocore")."""
     name: str
     profile: GenericID
     permission: PermissionOption
     origin: str
     created_by: Optional[str]
     renew_count: int
-    last_used_at: Optional[datetime]
+    last_used_at: NotRequired[Optional[datetime]]
+    """Present wherever "id" is; None for a new token."""
     expire_time: NotRequired[datetime]
     """Absent when the token never expires."""
 

@@ -127,7 +127,7 @@ OTPType
 TokenCreateInfo
 ---------------
 
-    Information required to create a new account token.
+    Information required to create a new Profile Token.
 
     **Attributes:**
 
@@ -142,6 +142,10 @@ TokenCreateInfo
         | otp_type: :ref:`OTPType`
 
         | name: str
+
+        | *Optional* expire_time: str
+
+        | *Optional* origin: str
 
 
 .. _LoginCredentials:

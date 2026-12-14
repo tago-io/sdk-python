@@ -17,7 +17,7 @@ See: `Edit Account <https://api.docs.tago.io/#d1b06528-75e6-4dfc-80fb-9a553a26ea
 
     .. code-block:: python
 
-        # If receive an error "Authorization Denied", check your account token permissions.
+        # If receive an error "Authorization Denied", check your Profile Token permissions.
         from tagoio_sdk import Resources
 
         resources = Resources()
@@ -44,7 +44,7 @@ See: `Edit Account <https://api.docs.tago.io/#d1b06528-75e6-4dfc-80fb-9a553a26ea
 
     .. code-block:: python
 
-        # If receive an error "Authorization Denied", check your account token permissions.
+        # If receive an error "Authorization Denied", check your Profile Token permissions.
         from tagoio_sdk import Resources
 
         resources = Resources()
@@ -70,7 +70,7 @@ See: `Deleting Your Account <https://help.tago.io/portal/en/kb/articles/210-dele
 
     .. code-block:: python
 
-        # If receive an error "Authorization Denied", check your account token permissions.
+        # If receive an error "Authorization Denied", check your Profile Token permissions.
         # WARNING: This action is irreversible!
         from tagoio_sdk import Resources
 
@@ -98,7 +98,7 @@ See: `Resetting My Password <https://help.tago.io/portal/en/kb/articles/209-rese
 
     .. code-block:: python
 
-        # If receive an error "Authorization Denied", check your account token permissions.
+        # If receive an error "Authorization Denied", check your Profile Token permissions.
         from tagoio_sdk import Resources
 
         resources = Resources()
@@ -129,7 +129,7 @@ See: `Two-Factor Authentication <https://help.tago.io/portal/en/kb/articles/526-
 
     .. code-block:: python
 
-        # If receive an error "Authorization Denied", check your account token permissions.
+        # If receive an error "Authorization Denied", check your Profile Token permissions.
         from tagoio_sdk import Resources
 
         resources = Resources()
@@ -162,7 +162,7 @@ See: `Two-Factor Authentication <https://help.tago.io/portal/en/kb/articles/526-
 
     .. code-block:: python
 
-        # If receive an error "Authorization Denied", check your account token permissions.
+        # If receive an error "Authorization Denied", check your Profile Token permissions.
         from tagoio_sdk import Resources
 
         resources = Resources()
@@ -195,7 +195,7 @@ See: `Two-Factor Authentication <https://help.tago.io/portal/en/kb/articles/526-
 
     .. code-block:: python
 
-        # If receive an error "Authorization Denied", check your account token permissions.
+        # If receive an error "Authorization Denied", check your Profile Token permissions.
         from tagoio_sdk import Resources
 
         resources = Resources()
@@ -209,7 +209,7 @@ tokenCreate
 
 Generates and retrieves a new token for the account. This is a static method that doesn't require authentication.
 
-See: `Account Token <https://help.tago.io/portal/en/kb/articles/495-account-token>`_
+See: `Profile Token <https://help.tago.io/portal/en/kb/articles/495-account-token>`_
 
     **Parameters:**
 
@@ -221,7 +221,7 @@ See: `Account Token <https://help.tago.io/portal/en/kb/articles/495-account-toke
 
     **Returns:**
 
-        | dict
+        | :ref:`ProfileTokenCreateResponse`
 
     .. code-block:: python
 
@@ -235,7 +235,7 @@ See: `Account Token <https://help.tago.io/portal/en/kb/articles/495-account-toke
             "otp_type": "email",
             "name": "My API Token"
         })
-        print(token_result["token"])  # your-new-token-123
+        print(token_result["token"])  # tagop_...
 
 
 =====

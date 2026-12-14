@@ -86,15 +86,17 @@ tokenList
 =========
 
 Retrieves a list of all tokens associated with a specific profile.
+Only the requested fields come back. Newer servers never list the token value:
+asking for "token" answers "id", so read "id" and use it to delete the token.
 
-See: `Account Token <https://help.tago.io/portal/en/kb/articles/495-account-token>`_
+See: `Profile Token <https://help.tago.io/portal/en/kb/articles/495-account-token>`_
 
     **Parameters:**
 
         | **profileID**: :ref:`GenericID`
         | Profile identification
 
-        | *Optional* **queryObj**: :ref:`Query`
+        | *Optional* **queryObj**: :ref:`ProfileTokenListQuery`
         | Query parameters to filter the results
 
         .. code-block::
@@ -103,14 +105,14 @@ See: `Account Token <https://help.tago.io/portal/en/kb/articles/495-account-toke
             queryObj = {
                 "page": 1,
                 "amount": 20,
-                "fields": ["name", "token", "permission"],
+                "fields": ["id", "name", "token", "permission"],
                 "filter": {},
                 "orderBy": ["created_at", "asc"]
             }
 
     **Returns:**
 
-        | list[:ref:`TokenDataList`]
+        | list[:ref:`ProfileTokenDataList`]
 
     .. code-block:: python
 
@@ -120,9 +122,9 @@ See: `Account Token <https://help.tago.io/portal/en/kb/articles/495-account-toke
         result = resources.profile.tokenList("profile-id-123", {
             "page": 1,
             "amount": 20,
-            "fields": ["name", "token", "permission"]
+            "fields": ["id", "name", "token", "permission"]
         })
-        print(result)  # [{'name': 'Token #1', 'token': 'token-value', 'permission': 'full', ...}, ...]
+        print(result)  # [{'id': 'token-id-123', 'name': 'Token #1', 'permission': 'full'}, ...]
 
 
 ======
@@ -368,8 +370,9 @@ tokenCreate
 ===========
 
 Creates a new authentication token for the specified profile.
+Newer servers show the token value only in this response, so store it when you create it.
 
-See: `Account Token <https://help.tago.io/portal/en/kb/articles/495-account-token>`_
+See: `Profile Token <https://help.tago.io/portal/en/kb/articles/495-account-token>`_
 
 See: `Two-Factor Authentication (2FA) <https://help.tago.io/portal/en/kb/articles/526-two-factor-authentication>`_
 
@@ -383,7 +386,7 @@ See: `Two-Factor Authentication (2FA) <https://help.tago.io/portal/en/kb/article
 
     **Returns:**
 
-        | :ref:`TokenCreateResponse`
+        | :ref:`ProfileTokenCreateResponse`
 
     .. code-block:: python
 
@@ -397,7 +400,7 @@ See: `Two-Factor Authentication (2FA) <https://help.tago.io/portal/en/kb/article
             "email": "example@email.com",
             "password": "your-password"
         })
-        print(result)  # {'token': 'token-value', 'name': 'API Access', ...}
+        print(result)  # {'token': 'tagop_...', 'id': 'token-id-123', 'name': 'API Access', ...}
 
 
 ===========
@@ -406,15 +409,15 @@ tokenDelete
 
 Revokes and removes an authentication token from the profile.
 
-See: `Account Token <https://help.tago.io/portal/en/kb/articles/495-account-token>`_
+See: `Profile Token <https://help.tago.io/portal/en/kb/articles/495-account-token>`_
 
     **Parameters:**
 
         | **profileID**: :ref:`GenericID`
         | Profile identification
 
-        | **token**: :ref:`GenericToken`
-        | Token to be deleted
+        | **token**: :ref:`GenericID` or :ref:`GenericToken`
+        | Id of the token to delete; the token value is also accepted
 
     **Returns:**
 
