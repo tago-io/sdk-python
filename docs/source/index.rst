@@ -60,8 +60,8 @@ Before using the SDK, you'll need a TagoIO account and token. Get started at `Ta
     # Using device token
     device = Device({"token": "your-device-token"})
 
-    # Using account token
-    resources = Resources({"token": "your-account-token"})
+    # Using a Profile Token
+    resources = Resources({"token": "your-profile-token"})
 
 Basic Examples
 --------------
@@ -151,7 +151,7 @@ Manage Resources
 
     from tagoio_sdk import Resources
 
-    resources = Resources({"token": "your-account-token"})
+    resources = Resources({"token": "your-profile-token"})
 
     # List all devices
     devices = resources.devices.listDevice()
@@ -172,7 +172,7 @@ Send Notifications
 
     from tagoio_sdk import Services
 
-    services = Services({"token": "your-account-token"})
+    services = Services({"token": "your-profile-token"})
 
     # Send email
     services.email.send({

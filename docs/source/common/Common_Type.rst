@@ -61,6 +61,58 @@ TokenCreateResponse
         | **expire_date**: :ref:`ExpireTimeOption`
         | **permission**: :ref:`PermissionOption`
 
+.. _ProfileTokenDataList:
+
+ProfileTokenDataList
+--------------------
+
+    A Profile Token as listed. Only the requested fields are present, and older servers never send "id".
+
+    **Attributes:**
+
+        | **id**: :ref:`GenericID`
+        | **name**: str
+        | **permission**: :ref:`PermissionOption`
+        | **origin**: str (not available as a list field)
+        | **expire_time**: :ref:`ExpireTimeOption`
+        | **created_at**: datetime
+        | **created_by**: Optional[str]
+        | **last_used_at**: Optional[datetime]
+        | **token**: :ref:`GenericToken` (older servers only; newer servers answer "id" instead)
+
+.. _ProfileTokenListQuery:
+
+ProfileTokenListQuery
+---------------------
+
+    **Attributes:**
+
+        | **page**: int
+        | **amount**: int
+        | **fields**: list of "id", "name", "token", "permission", "expire_time", "created_at", "created_by", "last_used_at"
+        | **filter**: dict with "name", "permission" or "token" (the whole token value)
+        | **orderBy**: ["name", "permission" or "created_at", "asc" or "desc"]
+
+.. _ProfileTokenCreateResponse:
+
+ProfileTokenCreateResponse
+--------------------------
+
+    A Profile Token as created. Store "token": newer servers never show the value again.
+
+    **Attributes:**
+
+        | **token**: :ref:`GenericToken`
+        | **id**: :ref:`GenericID` (absent from older servers and from sign-in tokens)
+        | **name**: str
+        | **profile**: :ref:`GenericID`
+        | **permission**: :ref:`PermissionOption`
+        | **origin**: str
+        | **created_by**: Optional[str]
+        | **renew_count**: int
+        | **last_used_at**: Optional[datetime] (present wherever "id" is)
+        | **expire_time**: datetime (absent when the token never expires)
+
 .. _TagsObj:
 
 TagsObj

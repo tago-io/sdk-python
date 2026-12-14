@@ -184,6 +184,18 @@ class otp(TypedDict):
     email: bool
 
 
+class run_passkeys(TypedDict):
+    enabled: bool
+
+
+class run_security(TypedDict):
+    otp: otp
+    passkeys: NotRequired[run_passkeys]
+    """
+    Lets TagoRUN users sign in with a passkey. Absent means off.
+    """
+
+
 class RunInfo(TypedDict):
     profile: GenericID
     active: bool
@@ -204,7 +216,7 @@ class RunInfo(TypedDict):
     theme: ThemeOption
     integration: object
     sso_saml_active: bool
-    security: Dict[str, otp]
+    security: run_security
 
 
 class UserCreateInfo(TypedDict):

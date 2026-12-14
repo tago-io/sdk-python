@@ -224,6 +224,28 @@ otp
         | **email**: bool
 
 
+.. _run_passkeys:
+
+run_passkeys
+------------
+
+    **Attributes:**
+
+        | **enabled**: bool
+
+
+.. _run_security:
+
+run_security
+------------
+
+    **Attributes:**
+
+        | **otp**: :ref:`otp`
+        | **passkeys**: NotRequired[:ref:`run_passkeys`]
+        | Lets TagoRUN users sign in with a passkey. Absent means off.
+
+
 .. _RunInfo:
 
 RunInfo
@@ -250,7 +272,7 @@ RunInfo
         | **theme**: ThemeOption
         | **integration**: object
         | **sso_saml_active**: bool
-        | **security**: Dict[str, otp]
+        | **security**: :ref:`run_security`
 
 .. _UserCreateInfo:
 
